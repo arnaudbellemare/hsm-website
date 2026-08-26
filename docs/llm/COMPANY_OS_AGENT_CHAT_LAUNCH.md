@@ -1,220 +1,123 @@
-# Company OS workspace and AgentChat launch guide
+# Company OS Workspace And AgentChat Launch
 
-This is the shortest path to a local HSM-II Company OS workspace with AgentChat.
+This is the shortest path to a working Company OS workspace with AgentChat.
 
-Use this when you want:
-
-- Company Console at `http://127.0.0.1:3050`
-- hsm_console API at `http://127.0.0.1:3847`
-- Postgres-backed Company OS records
-- AgentChat connected to the Company OS runtime
-- worker execution, tasks, files, memory, governance, and run evidence
-
-## One command
-
-From the repository root:
+Use the friendly launcher first:
 
 ```bash
-bash scripts/company-os-agentchat-ready.sh
+cd /path/to/hyper-stigmergic-morphogenesisII
+bash scripts/company-os
 ```
 
-Root shortcut:
+The command starts or reuses the local stack, waits for both the API and AgentChat runtime to become healthy, and opens the Workspace start page.
 
-```bash
-./company-os-agentchat-ready.sh
-```
+`scripts/company-os-up.sh` remains the canonical low-level stack launcher. `scripts/company-os` is the human-friendly wrapper around it.
 
-The script starts the canonical local stack and waits for:
+## What Starts
 
-```text
-http://127.0.0.1:3847/api/company/health
-http://127.0.0.1:3050/api/agent-chat-runtime
-```
+When defaults apply:
 
-Open:
+| Surface | URL |
+|---------|-----|
+| Company Console / Workspace | `http://127.0.0.1:3050/workspace/start` |
+| Company OS API (`hsm_console`) | `http://127.0.0.1:3847` |
+| API health | `http://127.0.0.1:3847/api/company/health` |
+| AgentChat runtime health | `http://127.0.0.1:3050/api/agent-chat-runtime` |
 
-```text
-http://127.0.0.1:3050/workspace/start
-```
-
-## If ports are stale
-
-For local development when old API or UI listeners are holding ports:
-
-```bash
-bash scripts/company-os-agentchat-ready.sh --restart
-```
-
-This stops listeners on the configured API/UI ports, starts the canonical stack, reports endpoints, and keeps monitoring health in the foreground.
-
-## Lower-level launcher
-
-The lower-level command is:
-
-```bash
-bash scripts/company-os-up.sh
-```
-
-Use it when you want direct control over environment variables or process startup.
+Ports can be changed with `HSM_COMPANY_CONSOLE_PORT` and `HSM_CONSOLE_PORT`.
 
 ## Prerequisites
 
-You need:
+| Requirement | Why |
+|-------------|-----|
+| Rust (`cargo`, stable) | Builds and runs `hsm_console` |
+| Node.js + npm | Runs the Next.js Company Console |
+| Postgres for Company OS | Docker Desktop by default, or `HSM_COMPANY_OS_DATABASE_URL` for an existing database |
+| Model access | Add `OPENROUTER_API_KEY` to `.env`, or configure Ollama with an installed local model |
 
-- Rust and Cargo
-- Node.js and npm
-- Postgres, usually through Docker Desktop or Colima
-- an LLM provider path
+First launch can take several minutes because Rust and Node dependencies may need to build or install.
 
-Provider options:
+## One Command
 
-- OpenRouter: set `OPENROUTER_API_KEY` or `HSM_OPENROUTER_API_KEY`
-- Ollama: install a local model and set the Ollama model env vars
-- UI inspection only: open the workspace without expecting full execution
+```bash
+bash scripts/company-os
+```
 
-Postgres options:
+Equivalent short alias:
 
-- default Docker/Colima path
-- or set `HSM_COMPANY_OS_DATABASE_URL`
-- and set `HSM_COMPANY_OS_SKIP_DOCKER=1` when using your own Postgres
+```bash
+bash scripts/agentchat
+```
 
-## Verify health
+Useful flags:
 
-API:
+| Command | What it does |
+|---------|--------------|
+| `bash scripts/company-os --status` | Prints whether API health and AgentChat runtime are healthy |
+| `bash scripts/company-os --stop` | Stops repo-owned Company OS listeners |
+| `bash scripts/company-os --no-open` | Starts or reuses the stack without opening the browser |
+| `bash scripts/company-os --force-restart` | Stops repo-owned stale listeners before launching |
+| `bash scripts/company-os --smoke` | Starts or reuses the stack, then runs the live AgentChat smoke |
+
+The launcher refuses to kill non-repo processes that happen to be using the same ports. If that happens, stop that process yourself or choose different ports.
+
+## Normal Product Path
+
+After launch, use `/workspace/start`:
+
+1. Create or select a company.
+2. Choose a model lane.
+3. Run the proof demo.
+4. Use AgentChat from the Workspace.
+
+Use Lab Mode only when you want advanced runtime, harness, and evaluation surfaces.
+
+## Optional Checks
 
 ```bash
 curl -sfS http://127.0.0.1:3847/api/company/health
-```
-
-AgentChat runtime:
-
-```bash
 curl -sfS http://127.0.0.1:3050/api/agent-chat-runtime
+bash scripts/company-os-harness.sh smoke
 ```
 
-Static product website, when served separately:
+More context:
+
+- Operator guide: `docs/company-os/HSM_II_COMPANY_OS_OPERATOR_GUIDE.md`
+- Harness guide: `config/COMPANY_OS_HARNESS.md`
+- Eval/meta-harness: `docs/EVAL_AND_META_HARNESS.md`
+- Product truth map: `config/company-os-truth.json`
+
+## Block To Paste Into An LLM
 
 ```text
-http://127.0.0.1:4242/
+Task: Start HSM-II Company OS so Workspace and AgentChat are usable.
+Repository: hyper-stigmergic-morphogenesisII. Clone path = REPO_ROOT.
+
+1. cd REPO_ROOT
+2. Ensure Docker Desktop is running, or set HSM_COMPANY_OS_DATABASE_URL to a reachable Company OS Postgres URL.
+3. Add OPENROUTER_API_KEY to .env, or configure Ollama with an installed local model.
+4. Run: bash scripts/company-os
+5. Wait for the script to report Company OS AgentChat is ready.
+6. Open the Workspace URL the script prints. Defaults:
+   - Workspace: http://127.0.0.1:3050/workspace/start
+   - API: http://127.0.0.1:3847
+
+Use bash scripts/company-os --status for health checks.
+Use bash scripts/company-os --stop to stop repo-owned local listeners.
+Do not invent alternate entrypoints; scripts/company-os is the supported human-facing one-liner.
+If cargo fails inside a sandbox, rerun the same command in a normal terminal with full permissions.
 ```
 
-## What success looks like
+## Small Local Models
 
-After startup, you should be able to:
+Small local models are supported, but measured performance matters. A previous 8-task meta-harness run on `qwen2.5:1.5b` through Ollama finalized 6/8 tasks correctly. The failures were vague planning prompts where the small model produced narrative text instead of structured tool calls; the verifier rejected optimistic completion.
 
-1. Open `/workspace/start`.
-2. Select or create a company.
-3. Open AgentChat.
-4. Ask a simple operational question.
-5. See runtime status in the UI.
-6. For substantive work, see task/run evidence instead of only chat text.
-
-Try:
-
-```text
-Create a task to review the onboarding email flow. Assign a likely owner and explain what evidence you need before making customer-facing changes.
-```
-
-Expected behavior:
-
-- AgentChat answers in normal language.
-- The system keeps the turn tied to Company OS context.
-- Consequential work should identify owner, evidence, and approval needs.
-
-## Integrating a company
-
-Start simple:
-
-1. Create the company workspace.
-2. Add the first tasks or goals.
-3. Upload key files and policies.
-4. Add company memory only when it is reusable.
-5. Configure DRI/owner policy for high-risk domains.
-6. Connect external systems only for workflows you actually want agents to touch.
-7. Add evals for routing, evidence, and escalation once the workflow matters.
-
-Useful integration APIs and docs:
-
-- Tasks and goals: `src/company_os/http_tasks.rs`, `src/company_os/http_goals.rs`
-- Workspace files: `src/company_os/workspace_files.rs`
-- Memory: `src/company_os/company_memory.rs`, `src/company_os/memory_retrieval.rs`
-- Connectors: `docs/company-os/connectors-sessions-and-triggers.md`
-- Governance: `src/company_os/http_governance.rs`
-- AgentChat routes: `web/company-console/app/api/agent-chat-reply`
-- Worker execution: `src/company_os/http_worker.rs`
-
-## Model profiles
-
-Use the cheapest model that can complete the job safely.
-
-Recommended default:
-
-- local or cheap model for casual chat, summaries, and low-risk work
-- stronger model for ambiguous planning, code, finance, legal, HR, customer impact, or policy work
-- human approval for high-risk mutations
-
-Ollama example:
+Example local-model launch:
 
 ```bash
 HSM_LLM_PROVIDER_ORDER=ollama \
 DEFAULT_LLM_MODEL=qwen2.5:1.5b \
 HSM_AGENT_CHAT_PROVIDER=ollama \
 OLLAMA_MODEL=qwen2.5:1.5b \
-bash scripts/company-os-up.sh
-```
-
-Use this as an efficiency mode, not as proof that every task should run on a tiny model.
-
-## Stop and cleanup
-
-Stop foreground services:
-
-```text
-Ctrl+C
-```
-
-The Postgres container is left running by default.
-
-Stop the local Postgres container:
-
-```bash
-bash scripts/company_os_postgres.sh down
-```
-
-## Troubleshooting
-
-If the UI loads but AgentChat is degraded:
-
-- check `http://127.0.0.1:3050/api/agent-chat-runtime`
-- check provider keys or Ollama model availability
-- check that `hsm_console` health is live
-- restart with `--restart` if old listeners are stale
-
-If Cargo fails in a restricted terminal:
-
-```bash
-bash scripts/cargo-reliable.sh build
-```
-
-If Docker is not available:
-
-- start Docker Desktop or Colima
-- or provide `HSM_COMPANY_OS_DATABASE_URL`
-- set `HSM_COMPANY_OS_SKIP_DOCKER=1`
-
-## What not to require
-
-Do not require these for the basic Company OS operator path:
-
-- Hermes
-- Claude harnesses
-- OpenCode
-- optional sidecars
-- Power mode
-- external eval harnesses
-
-Those are advanced or optional lanes. The core product path is:
-
-```text
-Company Console + hsm_console + Postgres + AgentChat + native worker
+bash scripts/company-os
 ```

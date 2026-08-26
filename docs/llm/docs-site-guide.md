@@ -1,36 +1,34 @@
-# Guide
+# Company OS guides
 
-Use this site as the operator-facing handbook for HSM-II Company OS: what it does, how AgentChat drives work, how to integrate company context, and how to keep automation reviewable.
+Start with the product explanation before opening the technical reference.
 
-## Start here
+## New to Company OS
 
-1. **[Company OS and AgentChat](./operator-handbook.html)** - product model, usage, company integration, value, and boundaries.
-2. **[Launch workspace + chat](/guide/reference/company-os-agent-chat-launch.html)** - shortest local startup path.
-3. **[Core reference](/guide/reference/index.html)** - the few technical docs most operators and builders need first.
-4. **[Technical archive](/guide/reference/index.html#technical-archive)** - deeper specs for implementation work.
+1. **[Company OS: start here](/guide/reference/company-os-start-here)** — what Company OS is, how it works, what it does today, and what remains in development.
+2. **[Use the Company OS Desktop app](/guide/reference/company-os-start-here#use-the-company-os-desktop-app)** — first-use requirements, the everyday workflow, the main controls, approvals, and safe stopping.
+3. **[Start with the Company Console](/guide/reference/company-os-start-here#start-with-the-company-console)** — the primary browser path for business operators and first-time users.
 
-## Default operator path
+## Technical operators and developers
 
-```text
-Workspace -> AgentChat -> Tasks -> Evidence -> Approval when needed
-```
+1. **[Company OS operator handbook](./operator-handbook)** — system capabilities, local startup, operator chat, skills, recovery, and technical operating details.
+2. **[Workspace and chat launch](/guide/reference/company-os-agent-chat-launch)** — prerequisites, startup commands, ports, model connections, and troubleshooting.
+3. **[Reference library](/guide/reference/)** — synchronized architecture, governance, runtime, connector, evaluation, and implementation documents.
 
-Do not start with harnesses, sidecars, or Power mode. Those are advanced controls.
+## The product in one line
 
-## Quick commands
+> Company OS connects what a company knows, what its work means, who has authority, how people and AI execute, and what evidence proves the outcome.
 
-```bash
-# From repository root: API + Next console + AgentChat
-bash scripts/company-os-agentchat-ready.sh
-```
+## Local preview
+
+An administrator can start the self-hosted browser experience from the repository root:
 
 ```bash
-# Lower-level launcher
 bash scripts/company-os-up.sh
 ```
 
-Default URLs:
+Default local addresses:
 
-- Workspace: `http://127.0.0.1:3050/workspace/start`
-- API: `http://127.0.0.1:3847`
-- API health: `http://127.0.0.1:3847/api/company/health`
+- Company Console: `http://127.0.0.1:3050/workspace/start`
+- Company OS API: `http://127.0.0.1:3847`
+
+The native desktop app is currently a technical preview. Read its [first-use requirements](/guide/reference/company-os-start-here#before-first-use) before presenting it as a public download.
